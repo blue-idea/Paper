@@ -1,4 +1,5 @@
 /build/bin/
+/coverage.out
 /frontend/wailsjs/
 /frontend/package.json.md5
 /frontend/coverage/

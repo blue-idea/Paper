@@ -68,5 +68,5 @@
 | TASK-041 | 用独立阅读器核对 PDF 字形与附录 | v1.REQ-012-AC-002 | Manual | 待开始 | — | — | — | — |
 | TASK-042 | 实现 EPUB 目录、书脊和正文打包，校验清单 | v1.REQ-012-AC-002 | Manual | 待开始 | — | — | — | — |
 | TASK-043 | 验证 EPUB 阅读顺序及导出取消和覆盖保护 | v1.REQ-012-AC-002 | Manual | 待开始 | — | — | — | — |
-| TASK-044 | 配置 Go 与前端检查、测试入口和 CI，验证失败阻断 | v1.REQ-001-AC-001、v1.REQ-001-AC-002 | E2E/Manual | 待开始 | — | — | — | — |
+| TASK-044 | 配置 Go 与前端检查、测试入口和 CI，验证失败阻断 | v1.REQ-001-AC-001、v1.REQ-001-AC-002 | E2E/Manual | done | config/check.mjs、.husky/pre-commit、.github/workflows/check.yml | config/check.test.mjs、main_test.go、frontend/e2e/desktop.spec.mjs | [矩阵](ac/TASK-044-AC.md) · [报告](reports/TASK-044-report.md) | 2026-12-24 |
 | TASK-045 | 组装 Windows 验收包，断网走通建书到导出流程 | v1.REQ-001-AC-001、v1.REQ-001-AC-002 | E2E/Manual | 待开始 | — | — | — | — |

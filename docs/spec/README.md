@@ -10,11 +10,11 @@ baseline: null
 | --- | --- | --- | --- |
 | [v1](versions/v1/constitution.md) | active | 2026-12-24 | 从 React 原型规划 Wails 桌面应用 |
 
-当前已完成 [TASK-001 桌面入口](versions/v1/reports/TASK-001-report.md)。Windows 实包能加载前端原型，业务数据仍为浏览器本地数据，未接入 SQLite 或 Go 业务服务。首版没有历史契约。
+已完成 [TASK-001 桌面入口](versions/v1/reports/TASK-001-report.md) 和 [TASK-044 工程检查](versions/v1/reports/TASK-044-report.md)。Windows 实包能加载前端原型，业务数据仍为浏览器本地数据，未接入 SQLite 或 Go 业务服务。首版没有历史契约。
 
 ## 本地启动
 
-首次检出先在 frontend 运行 `pnpm install --frozen-lockfile` 和 `pnpm build`，生成 Go 嵌入所需的 dist/index.html。回到根目录执行 `wails dev`。运行 `wails build` 可生成 build/bin/Paper.exe。Windows 需要 WebView2 运行时。测试方法见 TASK-001 报告。
+首次检出先在 frontend 依次运行 `pnpm install --frozen-lockfile`、`pnpm run prepare`（启用 Husky）、`pnpm exec playwright install chromium` 和 `pnpm check`。检查会生成 Go 嵌入所需的 dist/index.html 和 build/bin/Paper.exe。回到根目录执行 `wails dev`。Windows 需要 WebView2 运行时。提交前先检查暂存文件，再运行完整检查。
 
 ## 阅读顺序
 
