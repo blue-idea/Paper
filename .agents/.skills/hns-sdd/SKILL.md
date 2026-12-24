@@ -1,0 +1,221 @@
+---
+name: hns-sdd
+description: Use when the user wants Spec-Driven Development, SDD workflow, docs/spec planning, requirements/design/tasks execution, QA/TDD acceptance, or asks to create or align constitution.md, requirements.md, design.md, tasks.md, test_strategy.md, traceability.md, AC matrices, or test reports. Supports versioned specs (v1/v2/...) in docs/spec/versions/.
+---
+
+# HNS-SDD
+
+## 核心原则
+
+本技能用于执行 SDD（Spec-Driven Development，规范驱动开发）流程：先建立可追溯的规格文档，再基于规格拆分任务、实现、测试和验收。
+
+使用本技能时，按当前阶段渐进加载文档。先读取入口和当前阶段所需文件，再按需读取模板或 QA/TDD 参考，避免一次性加载全部长文档。
+
+## 何时使用
+
+在以下场景使用本技能：
+
+- 用户要求按 SDD、规范驱动开发、Spec-Driven Development、需求到任务、需求到实现、规格对齐、验收矩阵等流程推进。
+- 用户要求创建、补齐、审查或同步 `docs/spec/` 下的规格文档（含按 version 拆分的多版本目录）。
+- 用户要求生成或维护 `constitution.md`、`requirements.md`、`design.md`、`tasks.md`、`test_strategy.md`、`traceability.md`、AC 验收矩阵或测试报告。
+- 用户要求执行已拆分的 TASK，并需要严格绑定 REQ/AC、TDD、QA 验收和证据记录。
+
+不要在普通一次性代码问答、无需规格文档的小修小改、或用户明确要求跳过 SDD 流程时使用。
+
+## 阶段总览
+
+| 步骤 | 阶段 | 目标 | 主输出 |
+|:---:|------|------|--------|
+| STEP 0 | 初始化通用规范 | 建立沟通、工程化、测试与安全基线 | 无 |
+| STEP 1 | 立规矩 | 生成项目宪法与 steering 恒定规则 | `docs/spec/versions/v1/constitution.md`、`docs/spec/steering/*.md` |
+| STEP 2 | 需求文档 | 用 EARS 和 AC 固化需求 | `docs/spec/versions/{{VERSION}}/requirements.md` |
+| STEP 3 | 技术方案 | 设计架构、数据、接口与实现方案 | `docs/spec/versions/{{VERSION}}/design.md`，按需维护 `docs/spec/contracts/` |
+| STEP 4 | 规格审查 | 审查需求、设计、数据、接口一致性 | `docs/spec/versions/{{VERSION}}/analysis-report-{{DATE}}.md` |
+| STEP 5 | 拆分任务 | 生成可执行任务、测试策略和追溯关系 | `docs/spec/versions/{{VERSION}}/tasks.md`、`docs/spec/test_strategy.md`（首次）、`docs/spec/info.md`（首次）等 |
+| STEP 6 | 执行验收 | 按 TASK 实现、测试、验收和收尾 | 代码、测试、AC 矩阵、测试报告（均按 `vN/` 写入） |
+
+## 版本化布局（按 version 拆分）
+
+为避免单文件臃肿与跨阶段相互污染，规格按 **version** 拆分到独立子目录。
+
+```
+docs/
+├── AGENTS.md                       # 项目级 Agent 入口
+└── spec/
+    ├── README.md                   # 版本索引 + 当前活跃 version
+    ├── test_strategy.md            # 测试策略简报（项目级，仅首次创建）
+    ├── info.md                     # 测试账号与环境信息（项目级，gitignore）
+    ├── steering/                   # 项目级恒定规则（一次填写，所有 version 继承）
+    │   ├── project-rules.md        # 协作 / Git / 测试门槛
+    │   ├── tech-stack.md           # 锁定技术栈
+    │   └── style-guide.md          # 命名 / 错误格式 / 日志
+    ├── contracts/                 # 当前完整契约（按适用范围维护）
+    │   ├── data.md
+    │   └── api.md
+    └── versions/                   # 各 version 独立目录
+        ├── v1/                     # 第 1 个 version（完整）
+        │   ├── constitution.md     # 第一次生成，后续 version 引用 v1
+        │   ├── requirements.md
+        │   ├── design.md
+        │   ├── tasks.md
+        │   ├── traceability.md
+        │   ├── ac/TASK-XXX-AC.md
+        │   ├── reports/REPORT_ID-report.md
+        │   └── analysis-report-{{DATE}}.md
+        ├── v2/                     # 用户明确结束 v1 后自动创建，或明确要求开启时创建
+        │   ├── requirements.md     # 必建：本 version 需求
+        │   ├── design.md           # 技术方案与本版契约变更
+        │   ├── tasks.md            # 必建：本 version 任务
+        │   ├── traceability.md
+        │   ├── ac/
+        │   ├── reports/
+        │   └── analysis-report-{{DATE}}.md
+        └── ...
+```
+
+### Version 生命周期
+
+只有用户明确要求“开启/启动某个 version”或“结束/关闭某个 version”，才触发版本切换。明确结束 vN 包含在对齐通过后自动创建并启用 vN+1，除非用户同时明确要求只结束、不创建下一版。完成 STEP、TASK、测试、发布或报告，都不能被推断为版本结束。若没有活跃版本且用户未指定要开启的版本，先确认版本号；不得自行创建版本目录或填写 `current_version`。
+
+| 用户指令 | 操作 |
+|------|------|
+| 明确开启 vN | 检查版本号与现有索引；若已有其他 active 版本，先报告冲突，不擅自关闭它。否则在 `docs/spec/versions/vN/` 建立所需文件，将该版本标记为 `active` 并设置 `current_version: vN`；**constitution/steering 沿用**，其他文档按 vN 范围编写 |
+| 明确结束 vN | 先确认 vN 是当前 active 版本、`vN+1/` 没有冲突，再执行下方“版本结束对齐”；解决阻塞项后将目录改名为 `vN-finished/`，修复引用；创建 `vN+1/` 并标记 `active`，设置 `current_version: vN+1`。新版本的需求与任务待用户给出范围后编写 |
+| 明确只结束 vN、不创建下一版 | 完成同样的对齐与归档，设置 `current_version: null`；后续须由用户明确要求开启版本 |
+
+### 版本结束对齐
+
+1. 对照真实实现与测试证据核对需求、设计、项目契约、任务、追溯矩阵、AC、报告、索引与 steering。比较上一版快照和当前完整契约，逐项核实变更记录、字段映射、迁移、兼容性与契约测试。冲突、缺失迁移或验收证据未解决时保持 active。
+2. 检查归档目录、快照目标、索引及需要创建的下一版无冲突。将适用的项目契约完整复制到当前版本目录的 `contracts/`，逐文件核对内容与清单，即使无变化也要保存。已有不同内容时停止并报告，禁止覆盖。校验失败不得切换版本。
+3. 改名为 `vN-finished/`，将归档文档中的当前契约引用改指本版快照，保留历史对比来源。修复路径并在索引登记 finished 和快照位置，按用户指令更新 current_version。项目契约留在原位，已冻结快照只读。
+
+### 多版本 data/API 一致性
+
+- `docs/spec/contracts/data.md` 与 `docs/spec/contracts/api.md` 分别保存当前完整数据模型和接口定义。STEP 2–6（包括直接进入执行）及结束版本时必读两份适用契约。首次设计按需创建，无对应数据层或接口时注明不适用。
+- 开版时按索引确认上一已结束版本的 `versions/vN-finished/contracts/` 与当前契约一致，差异未解释前不得用快照覆盖当前文件。仅结束不建新版时也要更新 baseline，供下次开版核对。设计、审查和结束时对照该基线。版本进行中以项目契约为准，差异记录在本版 `design.md`，同步 REQ/AC、TASK、追溯矩阵与测试。
+- 旧项目首次切换时，按索引分别追溯原 data/API 来源，从完整定义依次合入变更（含删除及当前版已确认变更），核对实现与迁移后补齐项目契约。保留旧文件并在索引注明历史用途及原基线来源。旧版无快照时用原来源还原比较基线。适用文件缺失、定义冲突或来源不明时报告阻塞，禁止猜测、覆盖或归档。
+
+### 路径变量
+
+下文所有路径中的 `{{VERSION}}` 占位符，AI 必须先读 `docs/spec/README.md` 的 `current_version` 字段，替换为真实 version（如 `v1`）再使用。若值为 `null`，先等待用户明确开启版本；跨版本引用须按版本索引使用实际存在的目录名。
+
+## 上下文加载矩阵
+
+每个阶段开始前，先读取 `phases/00_agents.md` 与 `docs/spec/README.md`（确认当前活跃 version）。STEP 2–6 还须读取项目契约（见“多版本 data/API 一致性”）。随后按下表加载文件。
+
+| 步骤 | 必读 | 按需读 |
+|:---:|------|--------|
+| STEP 0 | `phases/00_agents.md` | 无 |
+| STEP 1 | `phases/00_agents.md`、`phases/01_constitution.md`、`docs/spec/steering/`（如已存在） | `templates/tpl_constitution.md`、`phases/qa_engine.md` 第 7 阶段 |
+| STEP 2 | `phases/00_agents.md`、`phases/02_requirements.md`、首版实际目录中的 `constitution.md`、`docs/spec/steering/` | `templates/tpl_requirements.md`、`phases/qa_engine.md` 第 1 阶段 |
+| STEP 3 | `phases/00_agents.md`、`phases/03_design.md`、首版实际目录中的 `constitution.md`、`docs/spec/versions/{{VERSION}}/requirements.md`、`docs/spec/steering/` | 更早的兼容性基线 |
+| STEP 4 | `phases/00_agents.md`、`phases/04_analysis.md`、`docs/spec/versions/{{VERSION}}/requirements.md`、`docs/spec/versions/{{VERSION}}/design.md` | `templates/tpl_analysis_report.md` |
+| STEP 5 | `phases/00_agents.md`、`phases/05_tasks.md`、`docs/spec/versions/{{VERSION}}/requirements.md`、`docs/spec/versions/{{VERSION}}/design.md`、`phases/qa_engine.md` 第 1 阶段 | `templates/tpl_tasks.md`、`templates/tpl_test_strategy.md`、`templates/tpl_info.md`、`templates/tpl_traceability.md` |
+| STEP 6 | `phases/00_agents.md`、`phases/06_execution.md`、`phases/tdd.md`、首版实际目录中的 `constitution.md`、`docs/spec/versions/{{VERSION}}/requirements.md`、`docs/spec/versions/{{VERSION}}/tasks.md` | `phases/qa_engine.md` 对应阶段、`phases/testing-anti-patterns.md`、`docs/spec/test_strategy.md`、本版 `design.md`、`templates/tpl_ac_matrix.md`、`templates/tpl_test_report.md` |
+
+> **跨 version 引用**：vN+1 的 STEERING / constitution 沿用首版；其他文档引用旧版时，按版本索引写实际目录路径（如已结束的 `docs/spec/versions/v1-finished/...`）。
+
+## 执行路由
+
+根据用户请求选择入口：
+
+- 新项目从零开始：先取得用户明确的开启版本指令，再在指定版本内按 STEP 0 到 STEP 6 顺序推进。
+- 已有项目但缺少规格：定位缺失文件对应的 STEP，先补齐并确认，再继续后续阶段。
+- 已有 `docs/spec/versions/{{VERSION}}/tasks.md`，用户要求执行任务：直接进入 STEP 6。
+- 用户要求代码和规格对齐：先识别涉及的规格文件，再按影响范围回退到 STEP 2、3、4 或 5。
+- 发现实现需要改变已定稿的 `requirements.md`、`design.md`、`data.md` 或 `api.md`：暂停当前 TASK，按"规格回退协议"处理。
+
+## 工作规则
+
+1. 先确认当前 SDD 阶段、目标输出文件和已有 `docs/spec/` 状态；读取 `docs/spec/README.md` 取得 `current_version`。
+   没有活跃版本时，不自行开启或结束版本；用户明确要求结束当前版本时，按生命周期规则自动创建并启用下一版，除非用户明确排除。
+2. 只加载当前阶段所需文件；长文档按章节查阅。
+3. 对需要用户确认的阶段，逐项提问并等待明确确认，不自行定稿关键规格。
+4. 所有需求必须可验收、可测试，并与 REQ/AC 编号绑定。跨 version 时 REQ 编号建议带 version 前缀（如 `v1.REQ-001`）避免冲突。
+5. STEP 6 中任何实现都必须绑定 TASK、REQ/AC、测试类型和验收证据。
+6. STEP 6 按任务开 Git 分支，验收通过后再合并到主分支（细则见 `phases/06_execution.md`）。
+7. 测试结果必须来自真实执行；无法执行时标记 `BLOCKED` 并说明阻塞原因。
+8. 版本文档写入 `docs/spec/versions/{{VERSION}}/`，项目契约写入 `docs/spec/contracts/`，其余项目级文件按目录结构存放。不要写回技能目录。
+
+## QA 与 TDD 路由
+
+按任务类型读取 `phases/qa_engine.md` 的对应章节：
+
+| 场景 | 读取内容 |
+|------|----------|
+| 确定 AC 的 `test_type` | `phases/qa_engine.md` 第 1 阶段 |
+| 单元测试 | 第 2 阶段 |
+| 集成/API 测试 | 第 3 阶段 |
+| E2E 测试 | 第 4 阶段 |
+| 性能测试 | 第 5 阶段 |
+| 安全测试 | 第 6 阶段 |
+| CI 流水线或测试框架选型 | 第 7 阶段 |
+| 测试报告和质量评分 | 第 8 阶段 |
+| Mock 或测试替身设计 | `phases/testing-anti-patterns.md` |
+| 任何生产代码实现 | `phases/tdd.md` |
+
+## 可用文档
+
+### 阶段手册
+
+- `phases/00_agents.md`：通用沟通、工程化、安全、测试规范。
+- `phases/01_constitution.md`：创建项目宪法。
+- `phases/02_requirements.md`：创建需求文档和 AC。
+- `phases/03_design.md`：创建技术方案。
+- `phases/04_analysis.md`：审查规格一致性。
+- `phases/05_tasks.md`：拆分任务、测试策略和追溯矩阵。
+- `phases/06_execution.md`：执行 TASK、验收、失败修复和收尾。
+- `phases/qa_engine.md`：完整 QA 与测试方法。
+- `phases/tdd.md`：TDD 红绿重构协议。
+- `phases/testing-anti-patterns.md`：测试反模式与 Mock 门控。
+
+### 模板
+
+模板路径中的 `{{VERSION}}` 同上，使用前替换为 `docs/spec/README.md` 中 `current_version` 的值。
+
+- `templates/tpl_agents.md`：项目级 Agent 入口（首次 STEP 1 创建）。
+- `templates/tpl_spec_readme.md`：版本索引 + `current_version`（首次 STEP 1 创建）。
+- `templates/tpl_steering_project_rules.md`：协作 / Git / 测试门槛（首次 STEP 1 创建）。
+- `templates/tpl_steering_tech_stack.md`：锁定技术栈（首次 STEP 1 创建）。
+- `templates/tpl_steering_style_guide.md`：命名 / 错误格式 / 日志（首次 STEP 1 创建）。
+- `templates/tpl_constitution.md`：项目宪法模板。
+- `templates/tpl_requirements.md`：需求文档模板。
+- `templates/tpl_analysis_report.md`：规格审查报告模板。
+- `templates/tpl_tasks.md`：任务清单模板。
+- `templates/tpl_test_strategy.md`：测试策略简报模板（写入 `docs/spec/test_strategy.md`，项目级）。
+- `templates/tpl_info.md`：测试账号与数据模板（写入 `docs/spec/info.md`，项目级）。
+- `templates/tpl_traceability.md`：可追溯性矩阵模板。
+- `templates/tpl_ac_matrix.md`：AC 验收矩阵模板。
+- `templates/tpl_test_report.md`：测试报告模板。
+
+### 原始入口
+
+- `references/sdd-v4-entry.md`：来自 `sdd_v4/SKILL.md` 的原始入口文档，作为兼容参考保留。
+
+### 项目内入口（首次 STEP 1 创建）
+
+- `docs/AGENTS.md`：项目级 Agent 入口，告诉 Agent 该读哪些文件。
+- `docs/spec/README.md`：版本索引 + `current_version` 字段。
+- `docs/spec/test_strategy.md`：测试策略简报（项目级，v2+ 沿用）。
+- `docs/spec/info.md`：测试账号与环境信息（项目级，gitignore）。
+- `docs/spec/steering/`：项目级恒定规则（project-rules / tech-stack / style-guide），不随 version 变化。
+
+## 规格回退协议
+
+当 STEP 6 中的修复需要改动已定稿规格时，不要直接改代码绕过规格。先输出设计冲突通知，说明当前 TASK、冲突、需变更文件、影响的下游 TASK 和建议回退步骤，等待用户确认后再更新规格与任务。
+
+影响范围（路径为 `docs/spec/versions/{{VERSION}}/...`，简写为 `<spec>/...`）：
+
+- `<spec>/requirements.md` 变更：回退 STEP 2，并重新经过 STEP 3、4、5。
+- `<spec>/design.md` 变更：回退 STEP 3，并重新经过 STEP 4、5。
+- `docs/spec/contracts/data.md` 或 `docs/spec/contracts/api.md` 变更时，回到 STEP 3 确认契约及设计变更，重新审查 STEP 4 并更新 STEP 5 受影响 TASK。
+
+## 输出习惯
+
+阶段产出应明确列出：
+
+- 已读取的上下文文件。
+- 新增或修改的 `docs/spec/` 文件（含 `versions/{{VERSION}}/...` 路径）。
+- 用户需要确认的事项。
+- 后续建议进入的 STEP。
+- 对 STEP 6，额外列出测试命令、真实结果、验收证据和未解决风险。

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Paper",
+  "outputfilename": "Paper",
+  "frontend:install": "pnpm install --frozen-lockfile",
+  "frontend:build": "pnpm build",
+  "frontend:dev:watcher": "pnpm dev --host 127.0.0.1 --strictPort",
+  "frontend:dev:serverUrl": "http://127.0.0.1:8080"
+}

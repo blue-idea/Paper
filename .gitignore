@@ -1,0 +1,10 @@
+/build/bin/
+/frontend/wailsjs/
+/frontend/package.json.md5
+/frontend/coverage/
+/frontend/test-results/
+/.env
+/.env.*
+*.db
+*.db-wal
+*.db-shm
